@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Student Login — CampusConnect Pro{% endblock %}
+{% block content %}
+<div class="card" style="max-width:460px; margin:2rem auto;">
+  <h2 style="margin-top:0;">Student Login</h2>
+  <p style="color:var(--muted); font-size:0.88rem;">Sign in using your Register Number or Email address.</p>
+  <form method="POST">
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <label for="email">Register No or Email *</label>
+    <input type="text" id="email" name="email" placeholder="UUCMS26GFGCB0001 or student@college.edu" required>
+    <label for="password">Password *</label>
+    <input type="password" id="password" name="password" required>
+    <button type="submit" class="btn" style="width:100%;">Sign In</button>
+  </form>
+  <p style="margin-top:1rem; font-size:0.88rem; color:var(--muted);">
+    New student? <a href="{{ url_for('signup') }}">Register &amp; Verify OTP</a>
+  </p>
+</div>
+{% endblock %}

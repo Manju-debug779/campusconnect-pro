@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — CampusConnect Pro{% endblock %}
+{% block content %}
+<div class="card" style="max-width:440px; margin:2rem auto;">
+  <h2 style="margin-top:0;">Administrator Login (Step 1)</h2>
+  <p style="color:var(--muted); font-size:0.88rem;">Step 1 verifies credentials and sends a 6-digit OTP.</p>
+  <form method="POST">
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <label for="username">Admin Username *</label>
+    <input type="text" id="username" name="username" required>
+    <label for="password">Password *</label>
+    <input type="password" id="password" name="password" required>
+    <button type="submit" class="btn" style="width:100%;">Continue to 2-Step OTP →</button>
+  </form>
+</div>
+{% endblock %}

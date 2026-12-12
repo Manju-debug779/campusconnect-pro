@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Manage Students — CampusConnect Pro{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">Registered Students</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Register No</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Course / Sem</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+        <tr>
+          <td><strong>{{ s.register_no or '—' }}</strong></td>
+          <td>{{ s.name }}</td>
+          <td>{{ s.email }}</td>
+          <td>{{ s.course_code or '—' }} · {{ s.semester or '—' }}</td>
+          <td>
+            {% if s.is_suspended %}
+              <span class="badge red">Suspended</span>
+            {% else %}
+              <span class="badge green">Active</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if s.is_suspended %}
+              <form method="POST" style="display:inline; margin:0;">
+                <input type="hidden" name="student_id" value="{{ s.id }}">
+                <input type="hidden" name="action" value="unsuspend">
+                <button type="submit" class="btn btn-teal" style="padding:0.3rem 0.6rem; font-size:0.78rem;">Unsuspend</button>
+              </form>
+            {% else %}
+              <form method="POST" style="display:inline; margin:0;">
+                <input type="hidden" name="student_id" value="{{ s.id }}">
+                <input type="hidden" name="action" value="suspend">
+                <input type="hidden" name="duration_type" value="permanent">
+                <button type="submit" class="btn" style="background:#b91c1c; padding:0.3rem 0.6rem; font-size:0.78rem;">Suspend</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Manage Staff — CampusConnect Pro{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">Add / Update Institutional Staff Account</h2>
+  <form method="POST" class="grid-2">
+    <div>
+      <label for="name">Full Name *</label>
+      <input type="text" id="name" name="name" required>
+    </div>
+    <div>
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+    <div>
+      <label for="role">Role *</label>
+      <select id="role" name="role" required>
+        <option value="staff">Staff</option>
+        <option value="hod">HOD</option>
+        <option value="principal">Principal</option>
+      </select>
+    </div>
+    <div>
+      <label for="password">Password (min 6 chars) *</label>
+      <input type="password" id="password" name="password" minlength="6" required>
+    </div>
+    <div style="grid-column: 1 / -1;">
+      <button type="submit" class="btn">Save Account</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;">Institutional Accounts</h3>
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+    <tbody>
+      {% for st in staff_list %}
+        <tr><td>{{ st.name }}</td><td>{{ st.email }}</td><td><span class="badge">{{ st.role|upper }}</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
