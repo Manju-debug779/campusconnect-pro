@@ -705,8 +705,18 @@ def student_login():
     ).fetchall()
 
     if request.method == "POST":
-        login_id = (request.form.get("email") or "").strip()
+        register_no_input = (
+            request.form.get("register_no") or request.form.get("email") or ""
+        ).strip().upper()
         password = request.form.get("password") or ""
+
+        if not register_no_input or not password:
+            flash("Register Number and Password are required.", "error")
+            return render_template(
+                "login.html",
+                next_url=next_url,
+                institutional_accounts=institutional_accounts,
+            )
 
         user = db.execute(
             """
@@ -715,9 +725,9 @@ def student_login():
                    c.code AS course_code
             FROM users u
             LEFT JOIN courses c ON u.course_id = c.id
-            WHERE LOWER(u.email) = LOWER(?) OR UPPER(u.register_no) = UPPER(?)
+            WHERE u.role = 'student' AND UPPER(u.register_no) = ?
             """,
-            (login_id, login_id),
+            (register_no_input,),
         ).fetchone()
 
         if user and user["is_suspended"] == 1:
@@ -743,7 +753,6 @@ def student_login():
 
         if (
             user
-            and user["role"] == "student"
             and user["is_verified"] == 1
             and check_password_hash(user["password_hash"], password)
         ):
@@ -764,13 +773,146 @@ def student_login():
             )
             return redirect(next_url)
 
-        flash("Invalid student email/register no/password or account not yet verified.", "error")
+        flash("Invalid Register Number or password, or account not yet verified.", "error")
 
     return render_template(
         "login.html",
         next_url=next_url,
         institutional_accounts=institutional_accounts,
     )
+
+
+@app.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    db = get_db()
+    step = (request.form.get("step") or request.args.get("step") or "request").strip()
+
+    if request.method == "POST":
+        if step == "request":
+            identifier = (request.form.get("identifier") or "").strip()
+            if not identifier:
+                flash("Enter your Register Number or registered Email.", "error")
+                return render_template("forgot_password.html", step="request")
+
+            student = db.execute(
+                """
+                SELECT id, register_no, name, email, is_verified
+                FROM users
+                WHERE role = 'student'
+                  AND (UPPER(register_no) = UPPER(?) OR LOWER(email) = LOWER(?))
+                ORDER BY id DESC
+                LIMIT 1
+                """,
+                (identifier, identifier),
+            ).fetchone()
+
+            if not student:
+                flash("No student account found with that Register Number or Email.", "error")
+                return render_template("forgot_password.html", step="request")
+
+            if student["is_verified"] != 1:
+                flash("Your account is not verified yet. Complete signup verification first.", "error")
+                return redirect(url_for("signup"))
+
+            reg_no = ensure_student_register_no(db, student)
+            otp_code, expires_at = generate_otp()
+            try:
+                db.execute(
+                    "UPDATE users SET otp_code = ?, otp_expires_at = ? WHERE id = ?",
+                    (otp_code, expires_at, student["id"]),
+                )
+                db.commit()
+                send_otp_email(student["email"], student["name"], otp_code)
+            except Exception as exc:
+                flash(f"Could not send reset OTP: {exc}", "error")
+                return render_template("forgot_password.html", step="request")
+
+            session["reset_student_id"] = student["id"]
+            session["reset_student_email"] = student["email"]
+            session["reset_student_reg"] = reg_no
+            flash(
+                f"A 6-digit password reset OTP was sent to {student['email']}.",
+                "success",
+            )
+            return render_template(
+                "forgot_password.html",
+                step="reset",
+                email=student["email"],
+                register_no=reg_no,
+            )
+
+        elif step == "reset":
+            student_id = session.get("reset_student_id")
+            student_email = session.get("reset_student_email")
+            student_reg = session.get("reset_student_reg")
+            if not student_id or not student_email:
+                flash("Please request a password reset OTP first.", "error")
+                return redirect(url_for("forgot_password"))
+
+            entered_otp = (request.form.get("otp") or "").strip()
+            new_password = request.form.get("new_password") or ""
+            confirm_password = request.form.get("confirm_password") or ""
+
+            if len(new_password) < 6:
+                flash("New password must be at least 6 characters.", "error")
+                return render_template(
+                    "forgot_password.html",
+                    step="reset",
+                    email=student_email,
+                    register_no=student_reg,
+                )
+
+            if new_password != confirm_password:
+                flash("New password and confirm password do not match.", "error")
+                return render_template(
+                    "forgot_password.html",
+                    step="reset",
+                    email=student_email,
+                    register_no=student_reg,
+                )
+
+            student = db.execute(
+                "SELECT id, otp_code, otp_expires_at FROM users WHERE id = ? AND role = 'student'",
+                (int(student_id),),
+            ).fetchone()
+
+            if not student or not student["otp_code"] or not student["otp_expires_at"]:
+                flash("No active reset OTP found. Please request a new code.", "error")
+                return redirect(url_for("forgot_password"))
+
+            if int(time.time()) > int(student["otp_expires_at"]):
+                flash("Reset OTP expired. Please request a new code.", "error")
+                return redirect(url_for("forgot_password"))
+
+            if not secrets.compare_digest(entered_otp, str(student["otp_code"])):
+                flash("Invalid 6-digit OTP.", "error")
+                return render_template(
+                    "forgot_password.html",
+                    step="reset",
+                    email=student_email,
+                    register_no=student_reg,
+                )
+
+            db.execute(
+                """
+                UPDATE users
+                SET password_hash = ?, otp_code = NULL, otp_expires_at = NULL
+                WHERE id = ? AND role = 'student'
+                """,
+                (generate_password_hash(new_password), int(student_id)),
+            )
+            db.commit()
+
+            session.pop("reset_student_id", None)
+            session.pop("reset_student_email", None)
+            session.pop("reset_student_reg", None)
+            flash(
+                f"Password reset successful! Sign in with Register No {student_reg}.",
+                "success",
+            )
+            return redirect(url_for("student_login"))
+
+    return render_template("forgot_password.html", step="request")
 
 
 @app.route("/signup", methods=["GET", "POST"])
@@ -2112,227 +2254,4 @@ def edit_subject(subject_id: int):
 
         if not course_id_raw.isdigit() or semester not in SEMESTER_OPTIONS or not name:
             flash("Course, Semester, and Subject Name are required.", "error")
-            return render_template("edit_subject.html", subject=subject, courses=courses)
-
-        try:
-            db.execute(
-                """
-                UPDATE subjects
-                SET course_id = ?, name = ?, code = ?, semester = ?, is_optional = ?
-                WHERE id = ?
-                """,
-                (int(course_id_raw), name, code, semester, is_optional, subject_id),
-            )
-            db.commit()
-            flash(f"Subject '{name}' updated.", "success")
-            return redirect(url_for("pyq_hub"))
-        except sqlite3.IntegrityError:
-            flash("Duplicate subject for that course and semester.", "error")
-
-    return render_template("edit_subject.html", subject=subject, courses=courses)
-
-
-@app.route("/notices/new", methods=["GET", "POST"])
-@institutional_required
-def create_notice():
-    db = get_db()
-    courses = db.execute("SELECT * FROM courses ORDER BY code ASC").fetchall()
-
-    if request.method == "POST":
-        title = (request.form.get("title") or "").strip()
-        message = (request.form.get("message") or "").strip()
-        audience_type = (request.form.get("audience_type") or "ALL").strip()
-        course_id_raw = (request.form.get("course_id") or "").strip()
-        semester = (request.form.get("semester") or "").strip()
-
-        if not title or not message:
-            flash("Notice title and message are required.", "error")
-            return render_template("create_notice.html", courses=courses)
-
-        course_id = int(course_id_raw) if course_id_raw.isdigit() else None
-        if audience_type == "ALL":
-            course_id = None
-            semester = None
-        elif audience_type == "COURSE":
-            if not course_id:
-                flash("Select a course for course-level notices.", "error")
-                return render_template("create_notice.html", courses=courses)
-            semester = None
-        elif audience_type == "COURSE_SEM":
-            if not course_id or semester not in SEMESTER_OPTIONS:
-                flash("Select both a course and a semester.", "error")
-                return render_template("create_notice.html", courses=courses)
-        else:
-            audience_type = "ALL"
-            course_id = None
-            semester = None
-
-        db.execute(
-            """
-            INSERT INTO notices (
-                title, message, audience_type, course_id, semester, posted_by_role, posted_by_name
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                title,
-                message,
-                audience_type,
-                course_id,
-                semester,
-                current_role(),
-                session.get("user_name") or "Staff",
-            ),
-        )
-        db.commit()
-        flash("Notice published.", "success")
-        return redirect(url_for("index"))
-
-    return render_template("create_notice.html", courses=courses)
-
-
-@app.route("/add", methods=["GET", "POST"])
-@institutional_required
-def add_resource():
-    db = get_db()
-    subjects = db.execute(
-        """
-        SELECT s.*, c.code AS course_code
-        FROM subjects s
-        JOIN courses c ON s.course_id = c.id
-        ORDER BY c.code ASC, s.semester ASC, s.name ASC
-        """
-    ).fetchall()
-
-    if request.method == "POST":
-        title = (request.form.get("title") or "").strip()
-        subject_id_raw = (request.form.get("subject_id") or "").strip()
-        res_type = (request.form.get("resource_type") or "").strip()
-        year_raw = (request.form.get("year") or "").strip()
-        description = (request.form.get("description") or "").strip()
-        resource_url = (request.form.get("resource_url") or "").strip()
-        uploaded_file = request.files.get("file")
-
-        if not title or not subject_id_raw.isdigit() or res_type not in ("Notes", "PYQ"):
-            flash("Please provide a valid title, subject, and resource type (Notes or PYQ).", "error")
-            return render_template("add_resource.html", subjects=subjects)
-
-        has_file = bool(uploaded_file and uploaded_file.filename)
-        has_url = bool(resource_url)
-        if not has_file and not has_url:
-            flash("Please upload a file OR paste a direct PDF link.", "error")
-            return render_template("add_resource.html", subjects=subjects)
-
-        subject_row = db.execute(
-            "SELECT id FROM subjects WHERE id = ?", (int(subject_id_raw),)
-        ).fetchone()
-        if not subject_row:
-            flash("Selected subject does not exist.", "error")
-            return render_template("add_resource.html", subjects=subjects)
-
-        year_val = int(year_raw) if year_raw.isdigit() else None
-        stored_name = None
-        clean_original = None
-
-        if has_file:
-            if not allowed_file(uploaded_file.filename):
-                flash("Unsupported file type.", "error")
-                return render_template("add_resource.html", subjects=subjects)
-
-            clean_original = secure_filename(uploaded_file.filename) or "resource_file"
-            ext = (
-                clean_original.rsplit(".", 1)[1].lower()
-                if "." in clean_original
-                else "bin"
-            )
-            stored_name = f"{uuid.uuid4().hex}.{ext}"
-
-            os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
-            dest_path = os.path.join(app.config["UPLOAD_FOLDER"], stored_name)
-            uploaded_file.save(dest_path)
-
-        db.execute(
-            """
-            INSERT INTO resources (
-                subject_id, title, resource_type, year, description, file_path, original_filename, resource_url
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                subject_row["id"],
-                title,
-                res_type,
-                year_val,
-                description,
-                stored_name,
-                clean_original,
-                resource_url or None,
-            ),
-        )
-        db.commit()
-
-        flash("Resource added to PYQ Hub!", "success")
-        return redirect(url_for("pyq_hub"))
-
-    return render_template("add_resource.html", subjects=subjects)
-
-
-@app.route("/upvote/<int:resource_id>", methods=["POST"])
-@login_required
-def upvote_resource(resource_id: int):
-    db = get_db()
-    db.execute(
-        "UPDATE resources SET upvotes = upvotes + 1 WHERE id = ?",
-        (resource_id,),
-    )
-    db.commit()
-    return redirect(request.referrer or url_for("pyq_hub"))
-
-
-@app.route("/delete/<int:resource_id>", methods=["POST"])
-@admin_required
-def delete_resource(resource_id: int):
-    db = get_db()
-    row = db.execute(
-        "SELECT file_path FROM resources WHERE id = ?", (resource_id,)
-    ).fetchone()
-    if row:
-        if row["file_path"]:
-            safe_name = os.path.basename(row["file_path"])
-            file_full_path = os.path.join(app.config["UPLOAD_FOLDER"], safe_name)
-            if os.path.isfile(file_full_path):
-                try:
-                    os.remove(file_full_path)
-                except OSError:
-                    pass
-        db.execute("DELETE FROM resources WHERE id = ?", (resource_id,))
-        db.commit()
-        flash("Resource deleted.", "success")
-    else:
-        flash("Resource not found.", "error")
-
-    return redirect(request.referrer or url_for("pyq_hub"))
-
-
-@app.route("/files/<path:filename>")
-@login_required
-def serve_file(filename: str):
-    safe_name = os.path.basename(filename)
-    full_path = os.path.join(app.config["UPLOAD_FOLDER"], safe_name)
-    if not os.path.isfile(full_path):
-        flash("Requested file was not found.", "error")
-        return redirect(url_for("pyq_hub"))
-
-    as_download = request.args.get("download") == "1"
-    return send_from_directory(
-        app.config["UPLOAD_FOLDER"],
-        safe_name,
-        as_attachment=as_download,
-    )
-
-
-init_db()
-
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=True)
+            return render_template
