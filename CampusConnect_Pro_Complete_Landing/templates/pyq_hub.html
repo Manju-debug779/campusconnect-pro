@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}PYQ Hub — CampusConnect Pro{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">PYQ &amp; Notes Hub</h2>
+  <form method="GET" class="grid-2">
+    <div>
+      <label for="q">Search Title / Subject / Code</label>
+      <input type="text" id="q" name="q" value="{{ filters.q }}" placeholder="e.g., Operating Systems, 2025">
+    </div>
+    {% if not is_scoped_student %}
+    <div>
+      <label for="course_id">Course</label>
+      <select id="course_id" name="course_id">
+        <option value="">All Courses</option>
+        {% for c in courses %}
+          <option value="{{ c.id }}" {% if filters.course_id == (c.id|string) %}selected{% endif %}>{{ c.code }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="semester">Semester</label>
+      <select id="semester" name="semester">
+        <option value="">All Semesters</option>
+        {% for sem in semester_options %}
+          <option value="{{ sem }}" {% if filters.semester == sem %}selected{% endif %}>{{ sem }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div>
+      <label for="subject_id">Subject (Core &amp; Optional)</label>
+      <select id="subject_id" name="subject_id">
+        <option value="">All Subjects</option>
+        {% for s in subjects %}
+          <option value="{{ s.id }}" {% if filters.subject_id == (s.id|string) %}selected{% endif %}>
+            [{{ 'Optional' if s.is_optional else 'Core' }}] {{ s.name }} ({{ s.course_code }} · {{ s.semester }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="type">Resource Type</label>
+      <select id="type" name="type">
+        <option value="">All Types</option>
+        <option value="PYQ" {% if filters.type == 'PYQ' %}selected{% endif %}>PYQ</option>
+        <option value="Notes" {% if filters.type == 'Notes' %}selected{% endif %}>Notes</option>
+      </select>
+    </div>
+    <div style="display:flex; align-items:flex-end; gap:0.5rem;">
+      <button type="submit" class="btn">Filter</button>
+      <a href="{{ url_for('pyq_hub') }}" class="btn btn-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  {% if resources %}
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Subject &amp; Category</th>
+          <th>Type / Year</th>
+          <th>Resource</th>
+          <th>Upvote</th>
+          {% if is_admin %}<th>Delete</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in resources %}
+          <tr>
+            <td><strong>{{ r.title }}</strong>{% if r.description %}<br><span style="font-size:0.82rem; color:var(--muted);">{{ r.description }}</span>{% endif %}</td>
+            <td>
+              <span class="badge {% if r.subject_is_optional %}amber{% endif %}">{{ 'Optional' if r.subject_is_optional else 'Core' }}</span>
+              <strong>{{ r.subject_name }}</strong> <span style="color:var(--muted); font-size:0.82rem;">({{ r.course_code }} · {{ r.subject_semester }})</span>
+            </td>
+            <td>{{ r.resource_type }} {% if r.year %}· {{ r.year }}{% endif %}</td>
+            <td>
+              {% if r.file_path %}
+                <a href="{{ url_for('serve_file', filename=r.file_path) }}" target="_blank" class="btn btn-teal" style="padding:0.35rem 0.65rem; font-size:0.8rem;">View</a>
+                <a href="{{ url_for('serve_file', filename=r.file_path, download=1) }}" class="btn btn-secondary" style="padding:0.35rem 0.65rem; font-size:0.8rem;">Download</a>
+              {% elif r.resource_url %}
+                <a href="{{ r.resource_url }}" target="_blank" rel="noopener" class="btn btn-teal" style="padding:0.35rem 0.65rem; font-size:0.8rem;">Open Link</a>
+              {% endif %}
+            </td>
+            <td>
+              <form method="POST" action="{{ url_for('upvote_resource', resource_id=r.id) }}" style="margin:0;">
+                <button type="submit" class="btn" style="padding:0.35rem 0.65rem; font-size:0.8rem;">▲ {{ r.upvotes }}</button>
+              </form>
+            </td>
+            {% if is_admin %}
+            <td>
+              <form method="POST" action="{{ url_for('delete_resource', resource_id=r.id) }}" style="margin:0;">
+                <button type="submit" class="btn" style="background:#b91c1c; padding:0.35rem 0.65rem; font-size:0.8rem;">Delete</button>
+              </form>
+            </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p style="color:var(--muted); margin:0;">No notes or PYQs match your filter.</p>
+  {% endif %}
+</div>
+{% endblock %}

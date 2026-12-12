@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Upload Notes / PYQ — CampusConnect Pro{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px; margin:1.5rem auto;">
+  <h2 style="margin-top:0;">Upload Notes or PYQ</h2>
+  <form method="POST" enctype="multipart/form-data">
+    <label for="title">Title *</label>
+    <input type="text" id="title" name="title" placeholder="OS Unit 1 Notes / Dec 2025 PYQ" required>
+    <label for="subject_id">Subject *</label>
+    <select id="subject_id" name="subject_id" required>
+      {% for s in subjects %}
+        <option value="{{ s.id }}">[{{ 'Optional' if s.is_optional else 'Core' }}] {{ s.name }} ({{ s.course_code }} · {{ s.semester }})</option>
+      {% endfor %}
+    </select>
+    <label for="resource_type">Type *</label>
+    <select id="resource_type" name="resource_type" required>
+      <option value="Notes">Notes</option>
+      <option value="PYQ">PYQ</option>
+    </select>
+    <label for="year">Exam / Academic Year</label>
+    <input type="number" id="year" name="year" placeholder="2025">
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="2"></textarea>
+    <label for="file">Upload File (PDF, DOC, PPT, Image, TXT)</label>
+    <input type="file" id="file" name="file">
+    <label for="resource_url">Or Direct Link</label>
+    <input type="url" id="resource_url" name="resource_url" placeholder="https://...">
+    <button type="submit" class="btn">Publish Resource</button>
+  </form>
+</div>
+{% endblock %}
