@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: campusconnect-pro
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 180
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: OTP_MODE
+        value: email
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_SENDER_EMAIL
+        sync: false
+      - key: MAIL_SENDER_NAME
+        value: CampusConnect Pro
+      - key: OLLAMA_URL
+        sync: false
+      - key: OLLAMA_MODEL
+        value: qwen2.5:3b
+      - key: OLLAMA_API_KEY
+        sync: false
+      - key: DATABASE_PATH
+        value: /var/data/hub.db
+      - key: UPLOAD_FOLDER
+        value: /var/data/uploads
+    disk:
+      name: campusconnect-data
+      mountPath: /var/data
+      sizeGB: 1

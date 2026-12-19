@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Govt First Grade College, Badami — CampusConnect Pro</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --accent: #0f766e;
+      --border: #e2e8f0;
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 18px 38px rgba(15, 23, 42, 0.14);
+    }
+    * { box-sizing: border-box; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    /* Clean white sticky header */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1d4ed8, #0f766e);
+      color: #fff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+    .brand-title { font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
+    .brand-sub { font-size: 0.76rem; color: var(--muted); }
+
+    .nav-menu {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .nav-menu a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: color 0.22s ease;
+    }
+    .nav-menu a:hover { color: var(--primary); }
+    .nav-pill {
+      padding: 0.48rem 1rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink) !important;
+      transition: all 0.25s ease !important;
+    }
+    .nav-pill:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff !important;
+      transform: translateY(-1px);
+    }
+
+    /* Full-bleed College Hero Section with text OVER the background image */
+    .hero-wrap {
+      padding: 1.75rem 2rem 2.5rem;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    .hero-banner {
+      position: relative;
+      min-height: 490px;
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 3.2rem;
+      box-shadow: var(--shadow-lg);
+      background-color: #0f172a;
+      background-image:
+        linear-gradient(105deg, rgba(15, 23, 42, 0.84) 0%, rgba(15, 23, 42, 0.58) 55%, rgba(15, 23, 42, 0.28) 100%),
+        url("{{ url_for('static', filename='college_hero.jpg') }}"),
+        url("https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1600&q=80");
+      background-size: cover;
+      background-position: center;
+    }
+    .hero-overlay-content {
+      position: relative;
+      z-index: 2;
+      max-width: 650px;
+      color: #ffffff;
+    }
+    .hero-kicker {
+      display: inline-block;
+      padding: 0.32rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(6px);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .hero-overlay-content h1 {
+      margin: 0 0 0.85rem;
+      font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .hero-overlay-content p {
+      margin: 0 0 1.75rem;
+      font-size: 1.04rem;
+      color: rgba(241, 245, 249, 0.92);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.8rem 1.45rem;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.94rem;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .btn-hero-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(0,0,0,0.3);
+    }
+    .btn-hero-glass {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.8rem 1.35rem;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.94rem;
+      text-decoration: none;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+    .btn-hero-glass:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-3px);
+    }
+
+    /* Section containers on clean white background */
+    .section {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .section-head p {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Smooth Hover Cards for College Album */
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.4rem;
+    }
+    .album-card {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .album-card:hover {
+      transform: translateY(-7px);
+      box-shadow: var(--shadow-lg);
+    }
+    .album-thumb-wrap {
+      position: relative;
+      height: 235px;
+      overflow: hidden;
+      background: #e2e8f0;
+    }
+    .album-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .album-card:hover .album-thumb-wrap img {
+      transform: scale(1.08);
+    }
+    .album-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.78) 0%, rgba(15, 23, 42, 0.1) 55%, transparent 100%);
+      opacity: 0.85;
+      transition: opacity 0.3s ease;
+      display: flex;
+      align-items: flex-end;
+      padding: 1rem;
+    }
+    .album-card:hover .album-overlay {
+      opacity: 1;
+    }
+    .album-cat {
+      display: inline-block;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .album-body {
+      padding: 1.05rem 1.15rem 1.2rem;
+    }
+    .album-body h3 {
+      margin: 0 0 0.3rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .album-body p {
+      margin: 0 0 0.65rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .album-meta {
+      font-size: 0.76rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    /* Portal Access Strip (Optional at bottom — never blocks browsing) */
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.1rem;
+    }
+    .portal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.35rem;
+      text-decoration: none;
+      color: var(--ink);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+    .portal-card:hover {
+      transform: translateY(-4px);
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .portal-card h4 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+    .portal-card p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+
+    /* Lightbox modal for viewing full album photos */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-box {
+      max-width: 860px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+    }
+    .lightbox-box img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      background: #0f172a;
+      display: block;
+    }
+    .lightbox-info {
+      padding: 1rem 1.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .close-lb {
+      border: none;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.75rem 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 2rem;
+    }
+
+    @media (max-width: 640px) {
+      .hero-wrap { padding: 1rem; }
+      .hero-banner { padding: 2rem 1.4rem; min-height: 420px; }
+      .section { padding: 1.75rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">
+      <div class="brand-badge">GFGC</div>
+      <div>
+        <div class="brand-title">Govt First Grade College, Badami</div>
+        <div class="brand-sub">CampusConnect Pro · Academic &amp; Campus Portal</div>
+      </div>
+    </a>
+
+    <nav class="nav-menu">
+      <a href="#album">College Album</a>
+      <a href="#notices">Announcements</a>
+      <a href="#portals" class="nav-pill">Portal Sign In</a>
+    </nav>
+  </header>
+
+  <!-- Hero Section: Clean white page frame with text layered directly OVER the college background image -->
+  <div class="hero-wrap">
+    <section class="hero-banner">
+      <div class="hero-overlay-content">
+        <span class="hero-kicker">Affiliated to Rani Channamma University · UUCMS</span>
+        <h1>Govt First Grade College, Badami</h1>
+        <p>
+          Explore campus life, cultural fests, academic achievements, and announcements—no login required to browse our college gallery.
+        </p>
+        <div class="hero-actions">
+          <a href="#album" class="btn-hero-primary">Explore College Album ↓</a>
+          <a href="#portals" class="btn-hero-glass">Student &amp; Faculty Login →</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- College Photo Album (Uploaded by Principal, Admin, or Staff) -->
+  <section class="section" id="album">
+    <div class="section-head">
+      <div>
+        <h2>College Photo Album</h2>
+        <p>Campus events, laboratories, sports, and celebrations curated by Principal, Staff &amp; Administration.</p>
+      </div>
+    </div>
+
+    {% if album_photos %}
+      <div class="album-grid">
+        {% for p in album_photos %}
+          <article class="album-card" onclick="openLightbox('{{ url_for('serve_file', filename=p.image_path) }}', '{{ p.title|e }}', '{{ (p.caption or '')|e }}')">
+            <div class="album-thumb-wrap">
+              <img src="{{ url_for('serve_file', filename=p.image_path) }}" alt="{{ p.title }}">
+              <div class="album-overlay">
+                <span class="album-cat">{{ p.category }}</span>
+              </div>
+            </div>
+            <div class="album-body">
+              <h3>{{ p.title }}</h3>
+              {% if p.caption %}<p>{{ p.caption }}</p>{% endif %}
+              <div class="album-meta">Posted by {{ p.uploaded_by_name or 'College' }} ({{ p.uploaded_by_role or 'STAFF' }})</div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <!-- Showcase gallery cards until Principal/Admin/Staff upload their first custom photos -->
+      <div class="album-grid">
+        <article class="album-card" onclick="openLightbox('https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=80', 'Main Academic Campus', 'Govt First Grade College, Badami — Main Campus Block')">
+          <div class="album-thumb-wrap">
+            <img src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=900&q=80" alt="Main Campus">
+            <div class="album-overlay"><span class="album-cat">Campus</span></div>
+          </div>
+          <div class="album-body">
+            <h3>Main Academic Campus</h3>
+            <p>Dedicated classrooms, seminar halls, and administrative block at Badami.</p>
+            <div class="album-meta">Govt First Grade College, Badami</div>
+          </div>
+        </article>
+
+        <article class="album-card" onclick="openLightbox('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1400&q=80', 'Computer Science & BCA Lab', 'Modern computing facilities for BCA and B.Sc students')">
+          <div class="album-thumb-wrap">
+            <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=900&q=80" alt="Computer Lab">
+            <div class="album-overlay"><span class="album-cat">Laboratories</span></div>
+          </div>
+          <div class="album-body">
+            <h3>Computer Science &amp; BCA Lab</h3>
+            <p>Hands-on programming, database, and project development laboratories.</p>
+            <div class="album-meta">Department of Computer Applications</div>
+          </div>
+        </article>
+
+        <article class="album-card" onclick="openLightbox('https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1400&q=80', 'Annual Cultural & Youth Fest', 'Student celebrations, NCC parades, and inter-collegiate events')">
+          <div class="album-thumb-wrap">
+            <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80" alt="Cultural Fest">
+            <div class="album-overlay"><span class="album-cat">Events &amp; Fests</span></div>
+          </div>
+          <div class="album-body">
+            <h3>Annual Cultural &amp; Youth Fest</h3>
+            <p>Celebrating student talent, leadership, and campus community.</p>
+            <div class="album-meta">Principal &amp; Cultural Committee</div>
+          </div>
+        </article>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Public Campus Announcements -->
+  {% if public_notices %}
+  <section class="section" id="notices">
+    <div class="section-head">
+      <div>
+        <h2>Campus Announcements</h2>
+        <p>Latest public circulars and notices for students and visitors.</p>
+      </div>
+    </div>
+    <div class="portal-grid">
+      {% for n in public_notices %}
+        <div class="portal-card" style="cursor:default;">
+          <h4>{{ n.title }}</h4>
+          <p>{{ n.message }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Optional Portal Sign-In Section (for students, faculty, and admin who want to log in) -->
+  <section class="section" id="portals">
+    <div class="section-head">
+      <div>
+        <h2>Academic Portal Access</h2>
+        <p>Sign in only if you need internal marks, attendance, PYQ Hub, fee receipts, or album management.</p>
+      </div>
+    </div>
+
+    <div class="portal-grid">
+      <a class="portal-card" href="{{ url_for('student_login') }}">
+        <h4>Student Login →</h4>
+        <p>Sign in with your Register Number (e.g., UUCMS26GFGCB0001) to view marks, results &amp; fee receipts.</p>
+      </a>
+      <a class="portal-card" href="{{ url_for('signup') }}">
+        <h4>New Student Registration →</h4>
+        <p>Verify your email via OTP and receive your official Register Number.</p>
+      </a>
+      <a class="portal-card" href="{{ url_for('institutional_login') }}">
+        <h4>Principal / HOD / Staff Login →</h4>
+        <p>Upload College Album photos, notes, PYQs, and publish campus notices.</p>
+      </a>
+      <a class="portal-card" href="{{ url_for('admin_login') }}">
+        <h4>Administrator Login →</h4>
+        <p>Manage students, marks, attendance, fees, staff, and the college album.</p>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    Govt First Grade College, Badami · Powered by CampusConnect Pro
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="albumLightbox" onclick="if(event.target===this) closeLightbox()">
+    <div class="lightbox-box">
+      <img id="lbImg" src="" alt="Album Photo">
+      <div class="lightbox-info">
+        <div>
+          <strong id="lbTitle" style="display:block; font-size:1.05rem;"></strong>
+          <span id="lbCaption" style="color:#475569; font-size:0.88rem;"></span>
+        </div>
+        <button class="close-lb" onclick="closeLightbox()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openLightbox(src, title, caption) {
+      document.getElementById('lbImg').src = src;
+      document.getElementById('lbTitle').textContent = title;
+      document.getElementById('lbCaption').textContent = caption;
+      document.getElementById('albumLightbox').classList.add('open');
+    }
+    function closeLightbox() {
+      document.getElementById('albumLightbox').classList.remove('open');
+    }
+  </script>
+</body>
+</html>
