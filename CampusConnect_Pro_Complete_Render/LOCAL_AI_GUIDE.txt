@@ -1,0 +1,20 @@
+CAMPUSCONNECT PRO - FIVE AI FEATURES
+
+AI Hub: /ai-hub (login required)
+Default model: qwen2.5:3b
+Local Ollama endpoint: http://127.0.0.1:11434
+
+Features:
+1. Campus Assistant - answers from course, subject and notice data in the portal.
+2. Study Assistant - explains topics and uses study-resource catalogue metadata.
+3. Performance Analyzer - analyzes only the logged-in student's saved internal marks.
+4. Attendance Predictor - calculates the student's recorded attendance and classes
+   needed to reach the 75% target. Confirm the applicable college rule.
+5. Notes Summarizer - accepts plain text pasted into its text box only. It does not
+   accept PDF, DOCX or other file uploads.
+
+Local: install Ollama, run `ollama pull qwen2.5:3b`, ensure Ollama is running, then
+run `python app.py`.
+
+Hosted: set OLLAMA_URL to a secure, reachable Ollama-compatible AI server. Render
+127.0.0.1 is not your personal computer. Do not expose an unauthenticated Ollama port.

@@ -1,0 +1,59 @@
+CAMPUSCONNECT PRO - REAL EMAIL OTP + FIVE AI FEATURES
+
+WHAT IS INCLUDED
+- Existing Flask college portal and its current routes/templates.
+- Six-digit cryptographically random email OTP through Brevo.
+- OTP expires after 5 minutes.
+- Local development defaults to terminal demo OTP.
+- Production (APP_ENV=production / Render) defaults to real email OTP.
+- Campus Assistant, Study Assistant, Performance Analyzer, Attendance Predictor,
+  and Notes Summarizer (plain text pasted into the text box only).
+- Qwen 2.5:3B through Ollama-compatible HTTP API.
+
+LOCAL RUN
+1. Install Python 3.11 or newer.
+2. pip install -r requirements.txt
+3. Install Ollama and run: ollama pull qwen2.5:3b
+4. Ensure Ollama is running at http://127.0.0.1:11434
+5. PowerShell: $env:OTP_MODE='demo'
+6. python app.py
+7. Open http://127.0.0.1:5000
+
+REAL EMAIL OTP LOCALLY (POWERSHELL)
+$env:OTP_MODE='email'
+$env:BREVO_API_KEY='YOUR_BREVO_API_KEY'
+$env:MAIL_SENDER_EMAIL='YOUR_VERIFIED_BREVO_SENDER_EMAIL'
+python app.py
+
+RENDER DEPLOYMENT
+1. Push this folder to a PRIVATE GitHub repository. Never commit .env, credentials,
+   real student records, or local database files. .gitignore is included.
+2. In Render, choose New + > Blueprint and connect the GitHub repository.
+   Render reads render.yaml. The included persistent disk requires a paid Render
+   plan; without persistent storage SQLite and uploaded files can be lost on restart.
+3. In the Render service Environment page, set BREVO_API_KEY and MAIL_SENDER_EMAIL.
+4. Set OLLAMA_URL to the HTTPS address of a separately hosted, reachable Ollama
+   server. Optionally set OLLAMA_API_KEY if your AI gateway requires bearer auth.
+5. Deploy and test registration using an email address you can access.
+
+IMPORTANT AI HOSTING NOTE
+Render web service does not automatically run the Qwen model from your Windows PC.
+127.0.0.1 on Render refers to the Render container, not your computer. Host Ollama
+with Qwen 2.5:3B on a separate server with sufficient RAM/CPU/GPU, expose it only
+through a secure HTTPS gateway/firewall, and put that gateway URL in OLLAMA_URL.
+Do not expose an unauthenticated Ollama port publicly. This project uses the same
+Ollama API endpoint /api/generate.
+
+DATABASE NOTE
+This project currently uses SQLite. The included Render blueprint mounts a persistent
+disk at /var/data so the SQLite database and uploads survive restarts. A persistent
+disk is not available on Render's free web-service tier. For a free-tier deployment,
+first migrate the application database layer to managed PostgreSQL and move uploads
+to object storage; that migration is not silently claimed to be included here.
+
+SECURITY
+- Production requires FLASK_SECRET_KEY and uses secure session cookies.
+- OTP_MODE=email in production; do not change it to demo on a public site.
+- Brevo sender address must be verified in your Brevo account.
+- Use a private GitHub repository and keep credentials in Render Environment Variables.
+- AI output can be incorrect; verify academic and attendance policy details.
