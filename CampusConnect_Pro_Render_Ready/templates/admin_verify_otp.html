@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Admin 2-Step Verification — CampusConnect Pro{% endblock %}
+{% block content %}
+<div class="card" style="max-width:440px; margin:2rem auto;">
+  <h2 style="margin-top:0;">Admin 2-Step Verification</h2>
+  <p style="color:var(--muted); font-size:0.88rem;">Enter the 6-digit code sent to <strong>{{ email }}</strong>.</p>
+  <form method="POST">
+    <label for="otp">6-Digit OTP *</label>
+    <input type="text" id="otp" name="otp" maxlength="6" pattern="[0-9]{6}" placeholder="123456" required>
+    <button type="submit" class="btn" style="width:100%;">Verify &amp; Open Dashboard</button>
+  </form>
+</div>
+{% endblock %}

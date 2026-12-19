@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}AI Hub | CampusConnect Pro{% endblock %}
+{% block content %}
+<style>
+.ai-hero{background:linear-gradient(120deg,#172554,#1d4ed8);color:#fff;border-radius:16px;padding:24px;margin-bottom:20px}.ai-hero p{color:#dbeafe;margin-bottom:0}.ai-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.ai-tab{border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.ai-tab.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}.ai-panel{display:none}.ai-panel.active{display:block}.ai-output{white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;min-height:60px;margin-top:14px}.ai-status{font-size:.9rem;color:#64748b}.ai-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ai-actions .btn{margin-bottom:8px}
+</style>
+<div class="ai-hero">
+  <div style="font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#bfdbfe;font-weight:700">Powered by local AI</div>
+  <h1 style="margin:6px 0">CampusConnect AI Hub</h1>
+  <p>Five AI tools powered by your configured Ollama server · Model: {{ ollama_model }}</p>
+</div>
+<div class="ai-tabs" role="tablist">
+  <button class="ai-tab active" data-tab="campus">Campus Assistant</button>
+  <button class="ai-tab" data-tab="study">Study Assistant</button>
+  <button class="ai-tab" data-tab="performance">Performance Analyzer</button>
+  <button class="ai-tab" data-tab="attendance">Attendance Predictor</button>
+  <button class="ai-tab" data-tab="summary">Notes Summarizer</button>
+</div>
+<section class="card ai-panel active" id="panel-campus"><h2>Campus AI Assistant</h2><p>Ask about courses, subjects and notices recorded in the portal.</p><label for="q-campus">Your question</label><textarea id="q-campus" rows="3" placeholder="What courses are available? How can I find notices?"></textarea><button class="btn ai-send" data-feature="campus">Ask Campus AI</button><div class="ai-output" id="out-campus" aria-live="polite">Your answer will appear here.</div></section>
+<section class="card ai-panel" id="panel-study"><h2>AI Study Assistant</h2><p>Ask for explanations, examples, revision plans or exam-style answers. The assistant can see the resource catalogue, not the contents of files you have not pasted.</p><label for="q-study">Study question</label><textarea id="q-study" rows="3" placeholder="Explain the OSI model in simple English with an example."></textarea><button class="btn ai-send" data-feature="study">Ask Study AI</button><div class="ai-output" id="out-study" aria-live="polite">Your answer will appear here.</div></section>
+<section class="card ai-panel" id="panel-performance"><h2>AI Performance Analyzer</h2><p>Reviews only the internal marks saved for your signed-in student account.</p><label for="q-performance">What would you like to know?</label><textarea id="q-performance" rows="2" placeholder="Analyze my marks and suggest what I should improve."></textarea><button class="btn ai-send" data-feature="performance">Analyze My Performance</button><div class="ai-output" id="out-performance" aria-live="polite">Your analysis will appear here.</div></section>
+<section class="card ai-panel" id="panel-attendance"><h2>Smart Attendance Predictor</h2><p>Calculates your recorded attendance and explains the classes needed to reach the 75% target.</p><label for="q-attendance">Your question (optional)</label><textarea id="q-attendance" rows="2" placeholder="Which subjects need more attendance? Leave blank to get an overview."></textarea><button class="btn ai-send" data-feature="attendance">Check My Attendance</button><div class="ai-output" id="out-attendance" aria-live="polite">Your attendance analysis will appear here.</div></section>
+<section class="card ai-panel" id="panel-summary"><h2>AI Notes Summarizer</h2><p>Paste or type plain text from your notes below. File uploads are not used; the summary stays grounded in the text you provide.</p><label for="notes-text">Notes content</label><textarea id="notes-text" rows="10" placeholder="Paste your class notes here..."></textarea><label for="q-summary">Special instruction (optional)</label><input id="q-summary" placeholder="Example: Make short exam revision points."><button class="btn ai-send" data-feature="summary">Summarize Notes</button><div class="ai-output" id="out-summary" aria-live="polite">Your summary will appear here.</div></section>
+<p class="ai-status">Privacy: personal marks and attendance are fetched on the server for the currently signed-in student only. AI answers can make mistakes; verify important academic information with your college.</p>
+<script>
+(function(){
+  const tabs=document.querySelectorAll('.ai-tab');
+  tabs.forEach(btn=>btn.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.ai-panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+btn.dataset.tab));}));
+  document.querySelectorAll('.ai-send').forEach(btn=>btn.addEventListener('click',async()=>{
+    const feature=btn.dataset.feature, output=document.getElementById('out-'+feature);
+    const question=(document.getElementById('q-'+feature)?.value||'').trim();
+    const notes_text=(document.getElementById('notes-text')?.value||'').trim();
+    btn.disabled=true;btn.textContent='Thinking...';output.textContent='Connecting to the AI server...';
+    try{
+      const response=await fetch('{{ url_for("ai_hub_ask") }}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({feature,question,notes_text})});
+      const data=await response.json();output.textContent=data.ok?data.answer:(data.error||'Something went wrong.');
+    }catch(e){output.textContent='Could not contact the Flask server. Check that your application is running.';}
+    finally{btn.disabled=false;btn.textContent=({campus:'Ask Campus AI',study:'Ask Study AI',performance:'Analyze My Performance',attendance:'Check My Attendance',summary:'Summarize Notes'})[feature];}
+  }));
+})();
+</script>
+{% endblock %}
